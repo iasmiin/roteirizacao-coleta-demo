@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demo: roteirização de coleta de resíduos · Iasmin Bordin</title>
+<meta name="description" content="Demo interativa: estimativa de lixo por endereço com dados do IBGE, ordem ótima de coleta pelas ruas e comparação de frotas por custo, para um bairro de São Caetano do Sul.">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<style>
+  :root {
+    --bg: #f6f5f2; --card: #ffffff; --ink: #1c1b1a; --muted: #6b6862; --line: #e4e1da;
+    --accent: #6d28d9; --accent-soft: #ede9fe; --green: #15803d; --green-soft: #dcfce7;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg); }
+  a { color: var(--accent); }
+  header { max-width: 1240px; margin: 0 auto; padding: 28px 20px 8px; }
+  .nav { display: flex; gap: 18px; flex-wrap: wrap; font-size: 14px; font-weight: 600; }
+  .nav a { text-decoration: none; }
+  .kicker { margin: 20px 0 6px; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); font-weight: 600; }
+  h1 { font-size: clamp(26px, 3.6vw, 36px); line-height: 1.15; margin: 0 0 10px; letter-spacing: -.02em; }
+  .lede { color: var(--muted); font-size: 17px; max-width: 820px; margin: 0; }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 18px 0 0; max-width: 820px; }
+  @media (max-width: 640px) { .kpis { grid-template-columns: 1fr 1fr; } }
+  .kpi { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+  .kpi b { display: block; font-size: 22px; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+  .kpi span { font-size: 12.5px; color: var(--muted); }
+  .app { max-width: 1240px; margin: 18px auto 0; padding: 0 20px; display: grid; grid-template-columns: 380px 1fr; gap: 16px; align-items: start; }
+  @media (max-width: 960px) { .app { grid-template-columns: 1fr; } }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
+  .panel h2 { font-size: 13px; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); margin: 0 0 12px; }
+  .panel + .panel { margin-top: 12px; }
+  .seg { display: inline-flex; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 3px; }
+  .seg button { border: 0; background: transparent; padding: 6px 14px; border-radius: 8px; font: inherit; font-weight: 600; color: var(--muted); cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--card); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .row label { font-weight: 600; font-size: 14px; }
+  .slider { margin-bottom: 12px; }
+  .slider .top { display: flex; justify-content: space-between; font-size: 14px; }
+  .slider .top span { font-weight: 600; }
+  .slider .top output { color: var(--accent); font-weight: 700; font-variant-numeric: tabular-nums; }
+  input[type=range] { width: 100%; accent-color: var(--accent); }
+  .cen { display: block; width: 100%; text-align: left; font: inherit; color: inherit; background: var(--card); border: 1.5px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-bottom: 8px; cursor: pointer; }
+  .cen:hover { border-color: #c4b5fd; }
+  .cen.sel { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .cen-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
+  .rec { font-size: 11.5px; font-weight: 700; color: var(--green); background: var(--green-soft); padding: 2px 8px; border-radius: 99px; }
+  .cen-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 10px; font-size: 13.5px; color: var(--muted); }
+  .cen-grid b { color: var(--ink); font-variant-numeric: tabular-nums; }
+  .cen-foot { font-size: 12.5px; color: var(--muted); margin-top: 6px; }
+  .mapwrap { background: var(--card); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+  #map { height: 560px; }
+  @media (max-width: 960px) { #map { height: 440px; } }
+  .maptools { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 14px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); flex-wrap: wrap; }
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; }
+  .legend i { display: inline-block; width: 18px; border-top: 3px solid var(--accent); vertical-align: middle; margin-right: 5px; }
+  .legend i.d { border-top-style: dashed; border-top-width: 2px; }
+  .legend s { display: inline-block; width: 12px; height: 12px; background: #c4b5fd; border: 1px solid #a8a29e; vertical-align: middle; margin-right: 5px; text-decoration: none; }
+  #rotas { padding: 6px 14px 14px; max-height: 260px; overflow-y: auto; }
+  .rotas-head { font-size: 13px; color: var(--muted); padding: 8px 0; }
+  .rota { display: grid; grid-template-columns: 10px 1fr 90px 110px; gap: 10px; align-items: center; padding: 7px 0; border-top: 1px solid var(--line); font-size: 13.5px; }
+  .rota i { width: 10px; height: 10px; border-radius: 50%; }
+  .rota span { display: block; color: var(--muted); font-size: 12.5px; }
+  .rota em { font-style: normal; text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; font-size: 12.5px; }
+  .cap { height: 8px; background: var(--bg); border-radius: 99px; overflow: hidden; }
+  .cap div { height: 100%; border-radius: 99px; }
+  @media (max-width: 560px) { .rota { grid-template-columns: 10px 1fr 90px; } .rota .cap { display: none; } }
+  .leaflet-tile-pane { filter: grayscale(1) contrast(.92) brightness(1.06); }
+  .pin span { display: inline-block; transform: translate(-50%, -50%); color: #fff; font: 700 11.5px system-ui, sans-serif; padding: 3px 8px; border-radius: 6px; white-space: nowrap; box-shadow: 0 1px 4px rgba(0,0,0,.3); }
+  main.text { max-width: 900px; margin: 40px auto 0; padding: 0 20px 64px; }
+  main.text h2 { font-size: 22px; margin: 36px 0 10px; letter-spacing: -.01em; }
+  main.text p, main.text li { color: #3f3d3a; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 720px) { .grid2 { grid-template-columns: 1fr; } }
+  .box { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; }
+  .box h3 { margin: 0 0 6px; font-size: 16px; }
+  .box p { margin: 0; font-size: 14.5px; }
+  .formula { font: 14px ui-monospace, SFMono-Regular, Consolas, monospace; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; overflow-x: auto; }
+  .note { font-size: 13.5px; color: var(--muted); }
+  footer { border-top: 1px solid var(--line); padding-top: 18px; margin-top: 40px; font-size: 14px; color: var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <nav class="nav">
+    <a href="https://iasmiin.github.io/">← Portfólio</a>
+    <a href="https://iasmiin.github.io/roteirizacao/">Estudo de caso</a>
+    <a href="https://github.com/iasmiin/roteirizacao-coleta-demo">Código no GitHub</a>
+  </nav>
+  <p class="kicker">Demo interativa · dados públicos</p>
+  <h1>Roteirização da coleta de lixo de um bairro</h1>
+  <p class="lede">Estimativa do lixo de cada endereço com dados do IBGE, ordem ótima de coleta pelas ruas reais e comparação de frotas por custo, em <span data-bairro>…</span>. Mude os parâmetros e veja as rotas e os custos se recalcularem.</p>
+  <div class="kpis">
+    <div class="kpi"><b id="kpi-dom">…</b><span>domicílios (CNEFE 2022)</span></div>
+    <div class="kpi"><b id="kpi-pes">…</b><span>moradores estimados</span></div>
+    <div class="kpi"><b id="kpi-kg">…</b><span>de lixo por dia</span></div>
+    <div class="kpi"><b id="kpi-par">…</b><span>paradas de coleta</span></div>
+  </div>
+</header>
+
+<div class="app">
+  <div>
+    <section class="panel" aria-labelledby="p-op">
+      <h2 id="p-op">Operação</h2>
+      <div class="row"><label>Fração do lixo</label>
+        <div class="seg" role="group" aria-label="Fração do lixo">
+          <button type="button" data-fracao="org" aria-pressed="true">Orgânico</button>
+          <button type="button" data-fracao="seco" aria-pressed="false">Seco</button>
+        </div></div>
+      <div class="row"><label>Turnos por dia</label>
+        <div class="seg" role="group" aria-label="Turnos por dia">
+          <button type="button" data-turnos="1" aria-pressed="true">1</button>
+          <button type="button" data-turnos="2" aria-pressed="false">2</button>
+        </div></div>
+      <div class="slider"><div class="top"><span>Jornada</span><output id="jornada-v"></output></div>
+        <input id="jornada" type="range" min="4" max="10" step="0.5" value="8" data-fmt="h" aria-label="Jornada em horas"></div>
+      <div class="slider"><div class="top"><span>Pausas na jornada</span><output id="pausas-v"></output></div>
+        <input id="pausas" type="range" min="0" max="90" step="15" value="60" aria-label="Pausas em minutos"></div>
+      <div class="slider"><div class="top"><span>Tempo por parada</span><output id="parada-v"></output></div>
+        <input id="parada" type="range" min="1" max="8" step="0.5" value="3" aria-label="Tempo por parada em minutos"></div>
+      <div class="slider" style="margin-bottom:0"><div class="top"><span>Velocidade média</span><output id="vel-v"></output></div>
+        <input id="vel" type="range" min="8" max="30" step="1" value="15" data-fmt="kmh" aria-label="Velocidade média em km/h"></div>
+    </section>
+    <section class="panel" aria-labelledby="p-cen">
+      <h2 id="p-cen">Cenários de frota</h2>
+      <div id="cenarios"></div>
+      <p class="note" style="margin:6px 0 0">Custo comparável = custo mensal + investimento ÷ 60 (compra amortizada em 5 anos). Valores de caminhões e salários são ilustrativos.</p>
+    </section>
+  </div>
+
+  <div class="mapwrap">
+    <div id="map" role="region" aria-label="Mapa das rotas de coleta"></div>
+    <div class="maptools">
+      <div class="legend"><span><i></i>rota de coleta</span><span><i class="d"></i>ida e volta (linha reta)</span><span><s></s>setores: mais escuro = maior renda</span></div>
+      <label><input type="checkbox" id="setores" checked> setores do Censo</label>
+    </div>
+    <div id="rotas"></div>
+  </div>
+</div>
+
+<main class="text">
+  <h2>Como funciona</h2>
+  <div class="grid2">
+    <div class="box"><h3>1. Lixo por endereço</h3><p>Cada domicílio do CNEFE 2022 é ligado ao seu setor censitário. A renda média do responsável define quanto lixo cada pessoa gera, e a média de moradores define o tamanho de cada casa.</p></div>
+    <div class="box"><h3>2. Ruas reais</h3><p>A rede de ruas vem do OpenStreetMap, com sentido de mão. Os endereços são encaixados na rua mais próxima, e as distâncias são calculadas pelo caminho real (Dijkstra).</p></div>
+    <div class="box"><h3>3. Ordem ótima</h3><p>O OR-Tools, do Google, encontra a sequência de visitas que minimiza a distância da garagem até o transbordo. Depois, pontos seguidos a até 80 m viram uma parada só.</p></div>
+    <div class="box"><h3>4. Rotas e cenários, ao vivo</h3><p>No navegador, a sequência é cortada em rotas sempre que a próxima parada estouraria o peso, o volume compactado ou a jornada. Isso é repetido para cada caminhão, e os cenários são comparados por custo.</p></div>
+  </div>
+  <p style="margin-top:16px">Fórmula do lixo por ponto de coleta:</p>
+  <div class="formula">kg/dia = domicílios × taxa de ocupação × moradores × kg por pessoa (faixa de renda) × % da fração<br>litros = kg ÷ densidade (orgânico 0,40 kg/L · seco 0,15 kg/L)</div>
+
+  <h2>Simplificações desta demo</h2>
+  <ul>
+    <li><strong>A geração de lixo por faixa de renda usa parâmetros ilustrativos</strong>, na ordem de grandeza da média brasileira (cerca de 1 kg por habitante por dia).</li>
+    <li><strong>Garagem e transbordo são fictícios</strong>, posicionados perto do bairro só para a demonstração.</li>
+    <li>Considera só domicílios particulares, com coleta diária de segunda a sábado.</li>
+    <li>Os trechos entre a garagem, o início da rota, o fim da rota e o transbordo entram no cálculo pela distância real nas ruas, mas são desenhados em linha reta.</li>
+    <li>Na versão em produção, o motor usa VROOM e OpenRouteService em containers Docker. Aqui, para rodar sem servidor, usei OR-Tools e OSMnx com a mesma lógica.</li>
+  </ul>
+
+  <h2>Dados</h2>
+  <ul>
+    <li>IBGE: Cadastro Nacional de Endereços para Fins Estatísticos (CNEFE), Censo 2022.</li>
+    <li>IBGE: Censo 2022, agregados por setores censitários (características básicas e rendimento do responsável) e malha de setores.</li>
+    <li>Ruas: © colaboradores do OpenStreetMap.</li>
+  </ul>
+
+  <footer>Feito por Iasmin Bordin · <a href="https://iasmiin.github.io/">Portfólio</a> · <a href="https://github.com/iasmiin/roteirizacao-coleta-demo">Código</a></footer>
+</main>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script src="app.js?v=4"></script>
+</body>
+</html>
