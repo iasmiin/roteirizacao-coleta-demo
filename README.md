@@ -25,12 +25,7 @@ O bairro tem renda alta, então a maior parte do lixo é seca: 8,6 t de orgânic
 **1. Lixo por endereço** (`pipeline.py`)
 Cada domicílio do CNEFE 2022 é ligado ao seu setor censitário. A renda média do responsável pelo domicílio define a faixa de geração de lixo por pessoa, e a média de moradores define o tamanho de cada casa.
 
-```
-kg/dia = domicílios × taxa de ocupação × moradores × kg por pessoa (faixa de renda) × % da fração
-litros = kg ÷ densidade (orgânico 0,40 kg/L · seco 0,15 kg/L)
-```
-
-São cinco faixas de renda em classes de salário mínimo (até 1, 1 a 2, 2 a 5, 5 a 10 e mais de 10 SM). A faixa do meio gera 1,5 kg por pessoa por dia, metade orgânico e metade seco. Cada faixa acima ou abaixo soma ou tira 0,25 kg (de 1,00 a 2,00 kg), e a parcela de seco sobe ou desce 20 pontos (de 10% a 90%). São **parâmetros ilustrativos** e ficam no topo de `pipeline.py` para serem trocados por dados de uma cidade real.
+São cinco faixas de renda em classes de salário mínimo (até 1, 1 a 2, 2 a 5, 5 a 10 e mais de 10 SM). A faixa do meio gera 1,5 kg por pessoa por dia, metade orgânico e metade seco. Cada faixa acima ou abaixo soma ou tira 0,25 kg (de 1,00 a 2,00 kg), e a parcela de seco sobe ou desce 20 pontos (de 10% a 90%). O peso também é convertido em volume, porque o caminhão enche pelo que vier primeiro: o orgânico pesa cerca de 0,40 kg por litro, e o seco, cerca de 0,15 kg por litro. São **parâmetros ilustrativos** e ficam no topo de `pipeline.py` para serem trocados por dados de uma cidade real.
 
 **2. Ruas reais**
 A rede de ruas vem do OpenStreetMap (OSMnx), com sentido de mão. Os endereços são encaixados no nó de rua mais próximo, e as distâncias entre todos os pontos são calculadas pelo caminho real (Dijkstra com SciPy).
