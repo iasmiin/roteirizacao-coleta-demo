@@ -49,14 +49,16 @@ RAIO_AGRUPAMENTO_M = 80.0
 OTIMIZACAO_SEGUNDOS = 60
 
 # Geração de lixo por faixa de renda do responsável, em classes de salário mínimo (SM de 2022 = R$ 1.212).
-# Valores ILUSTRATIVOS, na ordem de grandeza da média brasileira (cerca de 1 kg por habitante por dia):
-# a geração e a parcela de recicláveis crescem com a renda.
+# Cinco faixas: a do meio gera 1,5 kg por pessoa por dia, e cada faixa acima ou abaixo soma ou tira
+# 0,25 kg (duas abaixo e duas acima). A geração e a parcela de recicláveis crescem com a renda.
+# Valores ILUSTRATIVOS.
 SM = 1212
 FAIXAS = [
-    {"ate": 2 * SM,  "n": 0.85, "seco": 35, "org": 65},   # até 2 SM
-    {"ate": 5 * SM,  "n": 1.00, "seco": 40, "org": 60},   # 2 a 5 SM
-    {"ate": 10 * SM, "n": 1.15, "seco": 45, "org": 55},   # 5 a 10 SM
-    {"ate": 1e12,    "n": 1.30, "seco": 50, "org": 50},   # mais de 10 SM
+    {"ate": 1 * SM,  "n": 1.00, "seco": 30, "org": 70},   # até 1 SM
+    {"ate": 2 * SM,  "n": 1.25, "seco": 35, "org": 65},   # 1 a 2 SM
+    {"ate": 5 * SM,  "n": 1.50, "seco": 40, "org": 60},   # 2 a 5 SM (faixa média)
+    {"ate": 10 * SM, "n": 1.75, "seco": 45, "org": 55},   # 5 a 10 SM
+    {"ate": 1e12,    "n": 2.00, "seco": 50, "org": 50},   # mais de 10 SM
 ]
 DENSIDADE = {"seco": 0.15, "org": 0.40}  # kg por litro, lixo solto (ilustrativo)
 
