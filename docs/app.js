@@ -11,7 +11,7 @@ const CAMINHOES = [
 const SALARIO_GARI = 4200;      // R$/mês com encargos (ilustrativo)
 const SALARIO_MOTORISTA = 5600; // R$/mês com encargos (ilustrativo)
 const DIAS_MES = 26;            // coleta de segunda a sábado
-const CORES = ["#6d28d9", "#0891b2", "#d97706", "#db2777", "#16a34a", "#2563eb", "#dc2626", "#7c3aed", "#0d9488", "#ca8a04", "#9333ea", "#0284c7"];
+const CORES = ["#0277b6", "#d9668c", "#d97706", "#16a34a", "#0d9488", "#dc2626", "#2563eb", "#ca8a04", "#64748b", "#0891b2", "#be185d", "#4d7c0f"];
 
 const brl = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
 const n0 = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 0 });
@@ -180,7 +180,7 @@ async function iniciar() {
 
   const rendas = DATA.setores.features.map((f) => f.properties.renda).filter((x) => x != null).sort((a, b) => a - b);
   const q = (t) => rendas[Math.floor(t * (rendas.length - 1))];
-  const corRenda = (v) => (v == null ? "#e7e5e4" : v < q(0.25) ? "#f5f3ff" : v < q(0.5) ? "#ddd6fe" : v < q(0.75) ? "#c4b5fd" : "#a78bfa");
+  const corRenda = (v) => (v == null ? "#e7e5e4" : v < q(0.25) ? "#f0f9ff" : v < q(0.5) ? "#bae6fd" : v < q(0.75) ? "#7dd3fc" : "#38bdf8");
   layerSetores = L.geoJSON(DATA.setores, {
     style: (f) => ({ color: "#a8a29e", weight: 0.6, fillColor: corRenda(f.properties.renda), fillOpacity: 0.45 }),
     onEachFeature: (f, l) => l.bindTooltip(`Setor censitário<br>Renda média do responsável: ${f.properties.renda ? brl.format(f.properties.renda) : "s/ dado"}<br>Moradores por domicílio: ${n1.format(f.properties.moradores)}`),
