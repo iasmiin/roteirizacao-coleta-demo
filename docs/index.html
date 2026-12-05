@@ -9,7 +9,8 @@
 <style>
   :root {
     --bg: #f6f5f2; --card: #ffffff; --ink: #1c1b1a; --muted: #6b6862; --line: #e4e1da;
-    --accent: #6d28d9; --accent-soft: #ede9fe; --green: #15803d; --green-soft: #dcfce7;
+    --accent: #6d28d9; --accent-soft: #ede9fe;
+    --pink: #d9668c; --pink-ink: #b03a64; --pink-soft: #fbe8ef; --green: #15803d; --green-soft: #dcfce7;
   }
   * { box-sizing: border-box; }
   body { margin: 0; font: 15px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg); }
@@ -17,7 +18,7 @@
   header { max-width: 1240px; margin: 0 auto; padding: 28px 20px 8px; }
   .nav { display: flex; gap: 18px; flex-wrap: wrap; font-size: 14px; font-weight: 600; }
   .nav a { text-decoration: none; }
-  .kicker { margin: 20px 0 6px; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); font-weight: 600; }
+  .kicker { margin: 20px 0 6px; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--pink-ink); font-weight: 600; }
   h1 { font-size: clamp(26px, 3.6vw, 36px); line-height: 1.15; margin: 0 0 10px; letter-spacing: -.02em; }
   .lede { color: var(--muted); font-size: 17px; max-width: 820px; margin: 0; }
   .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 18px 0 0; max-width: 820px; }
@@ -89,6 +90,7 @@
   .pin span { display: inline-block; transform: translate(-50%, -50%); color: #fff; font: 700 11.5px system-ui, sans-serif; padding: 3px 8px; border-radius: 6px; white-space: nowrap; box-shadow: 0 1px 4px rgba(0,0,0,.3); }
   main.text { max-width: 900px; margin: 40px auto 0; padding: 0 20px 64px; }
   main.text h2 { font-size: 22px; margin: 36px 0 10px; letter-spacing: -.01em; }
+  main.text h2::before { content: ""; display: block; width: 28px; height: 3px; border-radius: 2px; background: var(--pink); margin-bottom: 12px; }
   main.text p, main.text li { color: #3f3d3a; }
   .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
   @media (max-width: 720px) { .grid2 { grid-template-columns: 1fr; } }
