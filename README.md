@@ -36,6 +36,9 @@ O OR-Tools resolve um problema do caixeiro-viajante com início na garagem e fim
 **4. Divisão em rotas e cenários, ao vivo** (`docs/app.js`)
 No navegador, a sequência ótima é cortada em rotas sempre que a próxima parada estouraria o peso, o volume compactado ou a jornada, contando o tempo de ir descarregar no transbordo. Isso é repetido para cada modelo de caminhão, e os cenários são comparados por custo.
 
+**5. O que tem nesse lixo** (`docs/app.js`)
+O lixo da fração escolhida é dividido por material, conforme a composição média do lixo urbano brasileiro do Planares. Com o preço médio de venda de cada material e o seu poder calorífico, a demo estima quanto os recicláveis renderiam por mês, se todos fossem vendidos, e quanta energia o lixo contém. Da energia, calcula quanta eletricidade daria para gerar, com uma eficiência ilustrativa de 25%. No lixo seco do bairro, são cerca de R$ 483 mil por mês em recicláveis e 25 MWh por dia de eletricidade.
+
 ## Números do bairro
 
 - 7.753 domicílios particulares em 1.694 endereços (CNEFE 2022)
@@ -54,6 +57,7 @@ python -m http.server -d docs       # abre a demo em http://localhost:8000
 ## Simplificações
 
 - **Parâmetros de geração de lixo, caminhões e salários são ilustrativos.**
+- A composição do lixo é a média nacional, não uma medição do bairro, e o valor dos recicláveis supõe que todo o material seria triado e vendido. Vidro, metais e rejeitos entram com energia zero, e o aproveitamento do orgânico por compostagem ou biogás não entra na conta.
 - **Garagem e transbordo são fictícios**, posicionados perto do bairro só para a demonstração.
 - Considera só domicílios particulares, com coleta diária de segunda a sábado.
 - O tempo por parada é fixo, independentemente de quantas casas a parada atende.
@@ -73,4 +77,7 @@ docs/data.json     # paradas, distâncias e geometrias pré-calculadas
 
 - IBGE: Cadastro Nacional de Endereços para Fins Estatísticos (CNEFE), Censo Demográfico 2022
 - IBGE: Censo Demográfico 2022, agregados por setores censitários (características básicas e rendimento do responsável) e malha de setores
+- Composição do lixo: Plano Nacional de Resíduos Sólidos (Planares, 2022), Gráfico 3, com dados da ABRELPE (2020)
+- Preços dos recicláveis: Anuário da Reciclagem 2025 (Instituto Caminhos Sustentáveis), Tabela 6, preço médio pago às organizações de catadores em 2024
+- Poder calorífico: U.S. Energy Information Administration, *Methodology for Allocating Municipal Solid Waste to Biogenic and Non-Biogenic Energy* (2007), Tabela 4
 - Ruas e mapa: © colaboradores do [OpenStreetMap](https://www.openstreetmap.org/copyright)

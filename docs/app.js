@@ -8,6 +8,23 @@ const CAMINHOES = [
   { id: "c15", nome: "Compactador 15 m³", t: 8, litros: 15000, comp: 3, garis: 3, kmCusto: 4.2, preco: 690000 },
   { id: "c19", nome: "Compactador 19 m³", t: 11, litros: 19000, comp: 3, garis: 3, kmCusto: 5.0, preco: 860000 },
 ];
+// Composição gravimétrica média do lixo urbano no Brasil (Planares 2022, Gráfico 3, dados ABRELPE 2020),
+// preço médio pago às organizações de catadores em 2024 (Anuário da Reciclagem 2025, Tabela 6)
+// e poder calorífico típico (EIA 2007, Tabela 4, convertido de milhão de Btu por tonelada curta para MJ/kg).
+const MJKG = 1055.056 / 907.185; // 1 milhão de Btu por tonelada curta, em MJ/kg
+const media = (...v) => v.reduce((a, b) => a + b, 0) / v.length;
+const GRAVIMETRIA = [
+  { nome: "Matéria orgânica", pct: 45.3, fr: "org", preco: 0, pci: 5.2 * MJKG, cor: "#16a34a" },
+  { nome: "Plásticos", pct: 16.8, fr: "seco", preco: 2.06, pci: media(20.5, 38.0, 16.5, 24.1, 38.0, 35.6) * MJKG, cor: "#0277b6" },
+  { nome: "Papel e papelão", pct: 10.4, fr: "seco", preco: 0.59, pci: media(16.0, 16.5, 6.7) * MJKG, cor: "#d97706" },
+  { nome: "Vidro", pct: 2.7, fr: "seco", preco: 0.21, pci: 0, cor: "#0d9488" },
+  { nome: "Metais", pct: 2.3, fr: "seco", preco: 1.64, pci: 0, cor: "#64748b" },
+  { nome: "Embalagem multicamada", pct: 1.4, fr: "seco", preco: 0, pci: media(16.0, 16.5, 6.7) * MJKG, cor: "#ca8a04" },
+  { nome: "Têxteis, couros e borrachas", pct: 5.6, fr: "seco", preco: 0, pci: media(13.8, 14.4, 26.9) * MJKG, cor: "#d9668c" },
+  { nome: "Rejeitos", pct: 15.5, fr: "seco", preco: 0, pci: 0, cor: "#a8a29e" },
+];
+const EFICIENCIA_ELETRICA = 0.25; // premissa ilustrativa
+
 const SALARIO_GARI = 4200;      // R$/mês com encargos (ilustrativo)
 const SALARIO_MOTORISTA = 5600; // R$/mês com encargos (ilustrativo)
 const DIAS_MES = 26;            // coleta de segunda a sábado
@@ -107,6 +124,25 @@ function atualizar() {
   document.querySelectorAll("[data-cen]").forEach((b) => b.addEventListener("click", () => { selecionado = b.dataset.cen; atualizar(); }));
 
   desenhar(cens.find((c) => c.cam.id === selecionado), p);
+  gravimetria(p);
+}
+
+function gravimetria(p) {
+  const kgDia = DATA.meta.kg_dia[p.fracao];
+  const mats = GRAVIMETRIA.filter((m) => m.fr === p.fracao);
+  const soma = mats.reduce((a, m) => a + m.pct, 0);
+  const linhas = mats.map((m) => ({ ...m, share: m.pct / soma, kg: (kgDia * m.pct) / soma }));
+  const rsMes = linhas.reduce((a, m) => a + m.kg * m.preco, 0) * DIAS_MES;
+  const mj = linhas.reduce((a, m) => a + m.kg * m.pci, 0);
+  const frac = p.fracao === "org" ? "orgânico" : "seco";
+  document.getElementById("g-sub").textContent = `Lixo ${frac} do bairro: ${n1.format(kgDia / 1000)} t por dia. Troque a fração no painel de operação para ver o outro.`;
+  document.getElementById("g-bar").innerHTML = linhas.map((m) => `<div style="width:${m.share * 100}%;background:${m.cor}" title="${m.nome}: ${n1.format(m.share * 100)}%"></div>`).join("");
+  document.getElementById("g-leg").innerHTML = linhas.map((m) => `<li><i style="background:${m.cor}"></i>${m.nome}<em>${n0.format(m.share * 100)}% · ${n1.format(m.kg / 1000)} t</em></li>`).join("");
+  const org = p.fracao === "org";
+  document.getElementById("g-rs").textContent = org ? "não se vende" : brl.format(rsMes);
+  document.getElementById("g-rs-l").textContent = org ? "o orgânico vira composto ou biogás, que não entram nesta conta" : "por mês, se todos os recicláveis fossem vendidos";
+  document.getElementById("g-gj").textContent = `${n0.format(mj / 1000)} GJ`;
+  document.getElementById("g-mwh").textContent = `${n1.format((mj * EFICIENCIA_ELETRICA) / 3600)} MWh`;
 }
 
 function desenhar(c, p) {

@@ -83,6 +83,27 @@
   .rota i { width: 10px; height: 10px; border-radius: 50%; }
   .rota span { display: block; color: var(--muted); font-size: 12.5px; }
   .rota em { font-style: normal; text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; font-size: 12.5px; }
+  .grav { max-width: 1240px; margin: 16px auto 0; padding: 0 20px; }
+  .grav .panel { padding: 18px 20px; }
+  .grav h2 { font-size: 13px; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); margin: 0 0 4px; }
+  .grav .sub { margin: 0 0 14px; font-size: 14px; color: var(--muted); }
+  .gbar { display: flex; height: 18px; border-radius: 6px; overflow: hidden; background: var(--bg); }
+  .gbar div { height: 100%; }
+  .gbar div + div { border-left: 2px solid var(--card); }
+  .gleg { list-style: none; margin: 10px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 4px 18px; font-size: 13.5px; }
+  .gleg li { display: flex; align-items: center; gap: 8px; }
+  .gleg i { width: 10px; height: 10px; border-radius: 3px; flex: none; }
+  .gleg em { margin-left: auto; font-style: normal; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .gkpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 16px 0 0; }
+  @media (max-width: 640px) { .gkpis { grid-template-columns: 1fr; } }
+  .gkpis div { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+  .gkpis b { display: block; font-size: 22px; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+  .gkpis span { font-size: 12.5px; color: var(--muted); }
+  .grav details { margin-top: 12px; font-size: 14px; }
+  .grav summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+  .grav details p { margin: 8px 0; color: var(--muted); }
+  .grav table { border-collapse: collapse; font-size: 13px; margin: 8px 0; }
+  .grav th, .grav td { padding: 4px 14px 4px 0; text-align: left; border-bottom: 1px solid var(--line); }
   .cap { height: 8px; background: var(--bg); border-radius: 99px; overflow: hidden; }
   .cap div { height: 100%; border-radius: 99px; }
   @media (max-width: 560px) { .rota { grid-template-columns: 10px 1fr 90px; } .rota .cap { display: none; } }
@@ -220,6 +241,41 @@
   </div>
 </div>
 
+<section class="grav" aria-labelledby="g-t">
+  <div class="panel">
+    <h2 id="g-t">O que tem nesse lixo</h2>
+    <p class="sub" id="g-sub">…</p>
+    <div class="gbar" id="g-bar" role="img" aria-label="Composição do lixo por material"></div>
+    <ul class="gleg" id="g-leg"></ul>
+    <div class="gkpis">
+      <div><b id="g-rs">…</b><span id="g-rs-l">por mês, vendendo os recicláveis</span></div>
+      <div><b id="g-gj">…</b><span>de energia contida no lixo por dia</span></div>
+      <div><b id="g-mwh">…</b><span>de eletricidade que daria para gerar por dia</span></div>
+    </div>
+    <details>
+      <summary>Como calculei e de onde vêm os dados</summary>
+      <p><strong>Composição:</strong> média nacional do lixo urbano brasileiro, do Plano Nacional de Resíduos Sólidos (Planares, 2022, Gráfico 3, com dados da ABRELPE, 2020): 45,3% matéria orgânica, 16,8% plásticos, 10,4% papel e papelão, 2,7% vidro, 2,3% metais, 1,4% embalagens multicamada, 5,6% têxteis, couros e borrachas e 15,5% rejeitos (principalmente fraldas e resíduos sanitários). Na coleta de orgânico, todo o lixo é matéria orgânica. Na coleta de seco, o lixo é dividido entre os outros materiais na mesma proporção.</p>
+      <p><strong>Valor de venda:</strong> peso de cada material × preço médio pago às organizações de catadores no Brasil em 2024, segundo o Anuário da Reciclagem 2025 (Tabela 6), vezes 26 dias de coleta no mês. Considera que todo o material seria triado e vendido, o que na prática não acontece: é o potencial máximo.</p>
+      <table>
+        <thead><tr><th>Material</th><th>Preço (R$/kg)</th><th>Energia (MJ/kg)</th></tr></thead>
+        <tbody>
+          <tr><td>Plásticos</td><td>2,06</td><td>33,5</td></tr>
+          <tr><td>Papel e papelão</td><td>0,59</td><td>15,2</td></tr>
+          <tr><td>Metais</td><td>1,64</td><td>0</td></tr>
+          <tr><td>Vidro</td><td>0,21</td><td>0</td></tr>
+          <tr><td>Embalagem multicamada</td><td>sem preço</td><td>15,2</td></tr>
+          <tr><td>Têxteis, couros e borrachas</td><td>sem preço</td><td>21,4</td></tr>
+          <tr><td>Matéria orgânica</td><td>sem preço</td><td>6,0</td></tr>
+          <tr><td>Rejeitos</td><td>sem preço</td><td>0</td></tr>
+        </tbody>
+      </table>
+      <p><strong>Energia:</strong> peso de cada material × poder calorífico típico da Tabela 4 do relatório da agência de energia dos EUA (EIA, 2007), convertido para MJ/kg. Plásticos, papéis e têxteis usam a média dos tipos da tabela. A embalagem multicamada, que é na maior parte papel, usa o valor do papel. Vidro, metais e rejeitos ficam em zero por não terem valor na tabela. Os metais usam o preço de "outros metais"; o alumínio, mais caro (R$ 2,59/kg), não é separado na composição do Planares.</p>
+      <p><strong>Eletricidade:</strong> energia contida × 25% de eficiência de conversão (premissa ilustrativa para usinas de recuperação energética) ÷ 3.600 MJ por MWh. Para o lixo orgânico, compostagem e biogás seriam os aproveitamentos mais adequados, e não entram nesta conta.</p>
+      <p>No sistema que desenvolvi profissionalmente, o relatório usa uma gravimetria mais detalhada, de 35 materiais, de um estudo específico de uma cidade. Aqui usei só dados públicos.</p>
+    </details>
+  </div>
+</section>
+
 <main class="text">
   <h2>Como funciona</h2>
   <div class="grid2">
@@ -249,6 +305,6 @@
 </main>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-<script src="app.js?v=8"></script>
+<script src="app.js?v=10"></script>
 </body>
 </html>
