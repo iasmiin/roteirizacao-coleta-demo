@@ -20,8 +20,8 @@
   .nav a { text-decoration: none; }
   .kicker { margin: 20px 0 6px; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--pink-ink); font-weight: 600; }
   h1 { font-size: clamp(26px, 3.6vw, 36px); line-height: 1.15; margin: 0 0 10px; letter-spacing: -.02em; }
-  .lede { color: var(--muted); font-size: 17px; max-width: 820px; margin: 0; }
-  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 18px 0 0; max-width: 820px; }
+  .lede { color: var(--muted); font-size: 17px; margin: 0; }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 18px 0 0; }
   @media (max-width: 640px) { .kpis { grid-template-columns: 1fr 1fr; } }
   .kpi { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
   .kpi b { display: block; font-size: 22px; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
@@ -32,8 +32,8 @@
   .kpi .como { display: block; margin-top: 6px; font-size: 12px; font-weight: 600; color: var(--accent); }
   .kpi .como::after { content: " ▾"; }
   button.kpi[aria-expanded=true] .como::after { content: " ▴"; }
-  .kpi-hint { max-width: 820px; margin: 8px 0 0; font-size: 13px; color: var(--muted); }
-  .kpi-info { max-width: 820px; margin: 10px 0 0; background: var(--card); border: 1px solid var(--accent); border-radius: 12px; padding: 16px 18px; font-size: 14.5px; }
+  .kpi-hint { margin: 8px 0 0; font-size: 13px; color: var(--muted); }
+  .kpi-info { margin: 10px 0 0; background: var(--card); border: 1px solid var(--accent); border-radius: 12px; padding: 16px 18px; font-size: 14.5px; }
   .kpi-info h3 { margin: 0 0 8px; font-size: 16px; }
   .kpi-info p { margin: 0 0 10px; }
   .kpi-info p:last-child { margin-bottom: 0; }
@@ -109,7 +109,7 @@
   @media (max-width: 560px) { .rota { grid-template-columns: 10px 1fr 90px; } .rota .cap { display: none; } }
   .leaflet-tile-pane { filter: grayscale(1) contrast(.92) brightness(1.06); }
   .pin span { display: inline-block; transform: translate(-50%, -50%); color: #fff; font: 700 11.5px system-ui, sans-serif; padding: 3px 8px; border-radius: 6px; white-space: nowrap; box-shadow: 0 1px 4px rgba(0,0,0,.3); }
-  main.text { max-width: 900px; margin: 40px auto 0; padding: 0 20px 64px; }
+  main.text { max-width: 1240px; margin: 40px auto 0; padding: 0 20px 64px; }
   main.text h2 { font-size: 22px; margin: 36px 0 10px; letter-spacing: -.01em; }
   main.text h2::before { content: ""; display: block; width: 28px; height: 3px; border-radius: 2px; background: var(--pink); margin-bottom: 12px; }
   main.text p, main.text li { color: #3f3d3a; }
