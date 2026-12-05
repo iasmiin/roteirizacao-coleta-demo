@@ -151,6 +151,26 @@ async function iniciar() {
   document.getElementById("kpi-kg").textContent = `${n1.format((m.kg_dia.org + m.kg_dia.seco) / 1000)} t`;
   document.getElementById("kpi-par").textContent = n0.format(m.paradas);
   document.querySelectorAll("[data-bairro]").forEach((e) => (e.textContent = `${m.bairro}, ${m.municipio}`));
+  const preencher = (attr, txt) => document.querySelectorAll(`[${attr}]`).forEach((e) => (e.textContent = txt));
+  preencher("data-n-setores", n0.format(DATA.setores.features.length));
+  preencher("data-n-dom", n0.format(m.domicilios));
+  preencher("data-n-pontos", n0.format(m.pontos));
+  preencher("data-n-par", n0.format(m.paradas));
+  preencher("data-ordem-km", `${n1.format(m.ordem_km)} km`);
+  preencher("data-kg-org", `${n1.format(m.kg_dia.org / 1000)} t`);
+  preencher("data-kg-seco", `${n1.format(m.kg_dia.seco / 1000)} t`);
+
+  // Cada número abre a explicação de onde ele vem (uma de cada vez)
+  const kpis = document.querySelectorAll("button.kpi");
+  kpis.forEach((b) => b.addEventListener("click", () => {
+    const abrir = b.getAttribute("aria-expanded") !== "true";
+    kpis.forEach((o) => {
+      o.setAttribute("aria-expanded", "false");
+      document.getElementById(o.getAttribute("aria-controls")).hidden = true;
+    });
+    b.setAttribute("aria-expanded", String(abrir));
+    document.getElementById(b.getAttribute("aria-controls")).hidden = !abrir;
+  }));
 
   map = L.map("map", { zoomControl: true, scrollWheelZoom: false });
   L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {

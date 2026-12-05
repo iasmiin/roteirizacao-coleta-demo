@@ -25,6 +25,26 @@
   .kpi { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
   .kpi b { display: block; font-size: 22px; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
   .kpi span { font-size: 12.5px; color: var(--muted); }
+  button.kpi { font: inherit; color: inherit; text-align: left; cursor: pointer; position: relative; }
+  button.kpi:hover { border-color: var(--accent); }
+  button.kpi[aria-expanded=true] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+  .kpi .como { display: block; margin-top: 6px; font-size: 12px; font-weight: 600; color: var(--accent); }
+  .kpi .como::after { content: " ▾"; }
+  button.kpi[aria-expanded=true] .como::after { content: " ▴"; }
+  .kpi-hint { max-width: 820px; margin: 8px 0 0; font-size: 13px; color: var(--muted); }
+  .kpi-info { max-width: 820px; margin: 10px 0 0; background: var(--card); border: 1px solid var(--accent); border-radius: 12px; padding: 16px 18px; font-size: 14.5px; }
+  .kpi-info h3 { margin: 0 0 8px; font-size: 16px; }
+  .kpi-info p { margin: 0 0 10px; }
+  .kpi-info p:last-child { margin-bottom: 0; }
+  .kpi-info .calc { background: var(--bg); border-radius: 8px; padding: 10px 12px; font-size: 13.5px; margin: 0 0 10px; }
+  .kpi-info table { border-collapse: collapse; font-size: 13.5px; margin: 0 0 10px; }
+  .kpi-info th, .kpi-info td { padding: 4px 12px 4px 0; text-align: left; border-bottom: 1px solid var(--line); }
+  .kpi-info .fonte { font-size: 13px; color: var(--muted); }
+  .custo-info { margin-top: 10px; font-size: 13.5px; }
+  .custo-info summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+  .custo-info table { border-collapse: collapse; font-size: 13px; margin: 8px 0; width: 100%; }
+  .custo-info th, .custo-info td { padding: 3px 6px 3px 0; text-align: left; border-bottom: 1px solid var(--line); }
+  .custo-info p { margin: 6px 0; color: var(--muted); }
   .app { max-width: 1240px; margin: 18px auto 0; padding: 0 20px; display: grid; grid-template-columns: 380px 1fr; gap: 16px; align-items: start; }
   @media (max-width: 960px) { .app { grid-template-columns: 1fr; } }
   .panel { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
@@ -91,10 +111,53 @@
   <h1>Roteirização da coleta de lixo de um bairro</h1>
   <p class="lede">Estimativa do lixo de cada endereço com dados do IBGE, ordem ótima de coleta pelas ruas reais e comparação de frotas por custo, em <span data-bairro>…</span>. Mude os parâmetros e veja as rotas e os custos se recalcularem.</p>
   <div class="kpis">
-    <div class="kpi"><b id="kpi-dom">…</b><span>domicílios (CNEFE 2022)</span></div>
-    <div class="kpi"><b id="kpi-pes">…</b><span>moradores estimados</span></div>
-    <div class="kpi"><b id="kpi-kg">…</b><span>de lixo por dia</span></div>
-    <div class="kpi"><b id="kpi-par">…</b><span>paradas de coleta</span></div>
+    <button type="button" class="kpi" aria-expanded="false" aria-controls="info-dom"><b id="kpi-dom">…</b><span>domicílios (CNEFE 2022)</span><span class="como">de onde vem</span></button>
+    <button type="button" class="kpi" aria-expanded="false" aria-controls="info-pes"><b id="kpi-pes">…</b><span>moradores estimados</span><span class="como">como calculei</span></button>
+    <button type="button" class="kpi" aria-expanded="false" aria-controls="info-kg"><b id="kpi-kg">…</b><span>de lixo por dia</span><span class="como">como calculei</span></button>
+    <button type="button" class="kpi" aria-expanded="false" aria-controls="info-par"><b id="kpi-par">…</b><span>paradas de coleta</span><span class="como">como calculei</span></button>
+  </div>
+  <p class="kpi-hint">Clique em um número para ver de onde ele vem.</p>
+
+  <div class="kpi-info" id="info-dom" hidden>
+    <h3>Domicílios: dado oficial do IBGE</h3>
+    <p>Este número não é estimado. Ele vem do <strong>Cadastro Nacional de Endereços para Fins Estatísticos (CNEFE)</strong>, a lista de todos os endereços visitados pelos recenseadores no Censo 2022.</p>
+    <p>Contei só os <strong>domicílios particulares</strong> (casas e apartamentos) dentro dos <span data-n-setores>…</span> setores censitários do bairro. Comércios, escolas e igrejas ficaram de fora. Um prédio aparece como um endereço só, mas com vários domicílios: os <span data-n-dom>…</span> domicílios estão em 1.694 endereços.</p>
+    <p class="fonte">Fonte: IBGE, CNEFE do Censo Demográfico 2022. Setor censitário é a menor área em que o IBGE divulga dados do Censo, mais ou menos um quarteirão ou um grupo de quarteirões.</p>
+  </div>
+
+  <div class="kpi-info" id="info-pes" hidden>
+    <h3>Moradores: estimados por endereço</h3>
+    <p>O CNEFE diz quantos domicílios há em cada endereço, mas não quantas pessoas moram lá. Por isso, usei duas médias que o Censo 2022 publica para cada setor censitário:</p>
+    <div class="calc"><strong>moradores do endereço = domicílios × taxa de ocupação × média de moradores do setor</strong></div>
+    <p><strong>Taxa de ocupação</strong>: domicílios ocupados ÷ total de domicílios do setor. Ela desconta os imóveis vagos ou de uso ocasional.<br><strong>Média de moradores</strong>: pessoas por domicílio ocupado no setor. Passe o mouse nos setores do mapa para ver o valor de cada um.</p>
+    <p>Exemplo: um prédio de 40 apartamentos num setor com 92% de ocupação e 2,4 moradores por domicílio dá 40 × 0,92 × 2,4 ≈ 88 moradores. A soma de todos os endereços do bairro dá o total.</p>
+    <p class="fonte">Fonte: IBGE, Censo Demográfico 2022, agregados por setores censitários (características dos domicílios).</p>
+  </div>
+
+  <div class="kpi-info" id="info-kg" hidden>
+    <h3>Lixo por dia: moradores × geração por pessoa</h3>
+    <p>Quem tem mais renda costuma gerar mais lixo, e uma parte maior dele é seca (embalagens). Por isso, a geração por pessoa depende da <strong>renda média do responsável pelo domicílio</strong> no setor, que o Censo 2022 publica. As faixas usam múltiplos do salário mínimo de 2022 (R$ 1.212), o ano do Censo:</p>
+    <table>
+      <thead><tr><th>Renda média do setor</th><th>kg por pessoa/dia</th><th>Orgânico</th><th>Seco</th></tr></thead>
+      <tbody>
+        <tr><td>até 2 salários mínimos</td><td>0,85</td><td>65%</td><td>35%</td></tr>
+        <tr><td>2 a 5 salários mínimos</td><td>1,00</td><td>60%</td><td>40%</td></tr>
+        <tr><td>5 a 10 salários mínimos</td><td>1,15</td><td>55%</td><td>45%</td></tr>
+        <tr><td>mais de 10 salários mínimos</td><td>1,30</td><td>50%</td><td>50%</td></tr>
+      </tbody>
+    </table>
+    <div class="calc"><strong>lixo do endereço = moradores × kg por pessoa da faixa do setor</strong><br>Total do bairro: <span data-kg-org>…</span> de orgânico + <span data-kg-seco>…</span> de seco.</div>
+    <p>O caminhão enche pelo peso ou pelo volume, o que vier primeiro. Por isso, também converto o peso em volume: o orgânico pesa cerca de 0,40 kg por litro, e o seco (mais leve e volumoso) cerca de 0,15 kg por litro.</p>
+    <p class="fonte">Os valores da tabela são <strong>ilustrativos</strong>, na ordem de grandeza da média brasileira (cerca de 1 kg por habitante por dia). Numa cidade real, seriam trocados pelos dados de pesagem da coleta. Fonte da renda: IBGE, Censo 2022, agregados por setores (rendimento do responsável).</p>
+  </div>
+
+  <div class="kpi-info" id="info-par" hidden>
+    <h3>Paradas de coleta: endereços encaixados nas ruas</h3>
+    <p>O caminhão não para em cada casa. O cálculo tem três passos:</p>
+    <p><strong>1. Encaixe na rua.</strong> Cada endereço é ligado ao cruzamento ou ponto de rua mais próximo no mapa do OpenStreetMap, respeitando o sentido de mão. Endereços que caem no mesmo ponto são somados: <span data-n-pontos>…</span> pontos.</p>
+    <p><strong>2. Ordem ótima.</strong> O OR-Tools, do Google, testa sequências de visita até achar a que passa por todos os pontos com o menor caminho pelas ruas, saindo da garagem e terminando no transbordo: <span data-ordem-km>…</span>.</p>
+    <p><strong>3. Agrupamento.</strong> Seguindo essa ordem, pontos a até 80 m um do outro viram uma parada só, em que o caminhão para uma vez e os garis andam até as lixeiras. O resultado são as <span data-n-par>…</span> paradas.</p>
+    <p class="fonte">Fonte das ruas: © colaboradores do OpenStreetMap. Garagem e transbordo são fictícios, posicionados perto do bairro só para a demonstração.</p>
   </div>
 </header>
 
@@ -124,7 +187,23 @@
     <section class="panel" aria-labelledby="p-cen">
       <h2 id="p-cen">Cenários de frota</h2>
       <div id="cenarios"></div>
-      <p class="note" style="margin:6px 0 0">Custo comparável = custo mensal + investimento ÷ 60 (compra amortizada em 5 anos). Valores de caminhões e salários são ilustrativos.</p>
+      <details class="custo-info">
+        <summary>Como os custos e as rotas são calculados</summary>
+        <p><strong>Rotas:</strong> o caminhão segue a ordem ótima e volta ao transbordo para descarregar quando a próxima parada estouraria o peso, o volume ou a jornada (já contando o tempo de ir até o transbordo). Cada volta é uma rota.</p>
+        <p><strong>Caminhões:</strong> rotas por dia ÷ turnos, arredondado para cima.</p>
+        <table>
+          <thead><tr><th>Caminhão</th><th>Carga</th><th>Garis</th><th>R$/km</th><th>Preço</th></tr></thead>
+          <tbody>
+            <tr><td>10 m³</td><td>5 t</td><td>2</td><td>3,20</td><td>R$ 480 mil</td></tr>
+            <tr><td>15 m³</td><td>8 t</td><td>3</td><td>4,20</td><td>R$ 690 mil</td></tr>
+            <tr><td>19 m³</td><td>11 t</td><td>3</td><td>5,00</td><td>R$ 860 mil</td></tr>
+          </tbody>
+        </table>
+        <p>O compactador cabe 3 vezes o volume da caçamba em lixo solto.</p>
+        <p><strong>Custo mensal</strong> = equipe de cada rota (motorista R$ 5.600 + garis R$ 4.200 cada, com encargos) + km por dia × R$/km × 26 dias (segunda a sábado).</p>
+        <p><strong>Custo comparável</strong> = custo mensal + preço dos caminhões ÷ 60, como se a compra fosse paga em 5 anos. É ele que define o recomendado.</p>
+        <p>Todos os valores de caminhões e salários são <strong>ilustrativos</strong>.</p>
+      </details>
     </section>
   </div>
 
@@ -169,6 +248,6 @@
 </main>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-<script src="app.js?v=4"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>
