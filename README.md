@@ -12,13 +12,13 @@ Lixo orgânico, jornada de 8 h com 60 min de pausas, 3 min por parada, 15 km/h e
 
 | Caminhão | Rotas/dia | Caminhões | km/dia | Custo mensal | Custo comparável* |
 |---|---:|---:|---:|---:|---:|
-| Compactador 10 m³ | 4 | 4 | 43,7 | R$ 59.635 | R$ 91.635 |
-| Compactador 15 m³ | 3 | 3 | 39,6 | R$ 58.924 | R$ 93.424 |
-| **Compactador 19 m³** (recomendado) | **2** | **2** | **34,1** | **R$ 40.839** | **R$ 69.506** |
+| **Compactador 10 m³** (recomendado) | **2** | **2** | **33,5** | **R$ 30.789** | **R$ 46.789** |
+| Compactador 15 m³ | 2 | 2 | 34,1 | R$ 40.129 | R$ 63.129 |
+| Compactador 19 m³ | 2 | 2 | 34,1 | R$ 40.839 | R$ 69.506 |
 
 \* custo mensal + investimento ÷ 60 (compra amortizada em 5 anos). Valores de caminhões e salários são ilustrativos.
 
-Aqui quem limita é o **peso**: a 1ª rota do caminhão de 19 m³ leva 10,8 t (98% da capacidade) em menos de 6 h. Os caminhões menores enchem antes e precisam de 3 ou 4 voltas ao transbordo, cada uma com sua equipe, então o maior sai mais barato mesmo custando mais na compra. Se o tempo por parada aumentar, a **jornada** passa a ser o limite e a resposta pode mudar. Esse tipo de resposta é o objetivo da ferramenta.
+O bairro tem renda alta, então a maior parte do lixo é seca: 8,6 t de orgânico e 22,5 t de seco por dia. No orgânico, o caminhão de 10 m³ dá conta em 2 rotas (a 1ª enche 99% do peso em 5h30), e os maiores também precisariam de 2 rotas, só que custam mais. No seco, o lixo é leve e volumoso, quem limita é o **volume**, e a resposta se inverte: o de 19 m³ vence com 3 rotas, contra 6 do de 10 m³. Esse tipo de resposta é o objetivo da ferramenta.
 
 ## Como funciona
 
@@ -30,7 +30,7 @@ kg/dia = domicílios × taxa de ocupação × moradores × kg por pessoa (faixa 
 litros = kg ÷ densidade (orgânico 0,40 kg/L · seco 0,15 kg/L)
 ```
 
-São cinco faixas de renda em classes de salário mínimo (até 1, 1 a 2, 2 a 5, 5 a 10 e mais de 10 SM). A faixa do meio gera 1,5 kg por pessoa por dia, e cada faixa acima ou abaixo soma ou tira 0,25 kg (de 1,00 a 2,00 kg). A parcela de lixo seco também cresce com a renda, de 30% a 50%. São **parâmetros ilustrativos** e ficam no topo de `pipeline.py` para serem trocados por dados de uma cidade real.
+São cinco faixas de renda em classes de salário mínimo (até 1, 1 a 2, 2 a 5, 5 a 10 e mais de 10 SM). A faixa do meio gera 1,5 kg por pessoa por dia, metade orgânico e metade seco. Cada faixa acima ou abaixo soma ou tira 0,25 kg (de 1,00 a 2,00 kg), e a parcela de seco sobe ou desce 20 pontos (de 10% a 90%). São **parâmetros ilustrativos** e ficam no topo de `pipeline.py` para serem trocados por dados de uma cidade real.
 
 **2. Ruas reais**
 A rede de ruas vem do OpenStreetMap (OSMnx), com sentido de mão. Os endereços são encaixados no nó de rua mais próximo, e as distâncias entre todos os pontos são calculadas pelo caminho real (Dijkstra com SciPy).

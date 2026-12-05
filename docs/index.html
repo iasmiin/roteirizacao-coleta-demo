@@ -136,15 +136,15 @@
 
   <div class="kpi-info" id="info-kg" hidden>
     <h3>Lixo por dia: moradores × geração por pessoa</h3>
-    <p>Quem tem mais renda costuma gerar mais lixo, e uma parte maior dele é seca (embalagens). Por isso, a geração por pessoa depende da <strong>renda média do responsável pelo domicílio</strong> no setor, que o Censo 2022 publica. São cinco faixas: a do meio gera 1,5 kg por pessoa por dia, e cada faixa acima ou abaixo soma ou tira 0,25 kg. As faixas usam múltiplos do salário mínimo de 2022 (R$ 1.212), o ano do Censo:</p>
+    <p>Quem tem mais renda costuma gerar mais lixo, e uma parte maior dele é seca (embalagens). Por isso, a geração por pessoa depende da <strong>renda média do responsável pelo domicílio</strong> no setor, que o Censo 2022 publica. São cinco faixas: a do meio gera 1,5 kg por pessoa por dia, e cada faixa acima ou abaixo soma ou tira 0,25 kg. Na faixa do meio, o lixo é metade orgânico e metade seco, e a parcela de seco sobe ou desce 20 pontos a cada faixa. As faixas usam múltiplos do salário mínimo de 2022 (R$ 1.212), o ano do Censo:</p>
     <table>
       <thead><tr><th>Renda média do setor</th><th>kg por pessoa/dia</th><th>Orgânico</th><th>Seco</th></tr></thead>
       <tbody>
-        <tr><td>até 1 salário mínimo</td><td>1,00</td><td>70%</td><td>30%</td></tr>
-        <tr><td>1 a 2 salários mínimos</td><td>1,25</td><td>65%</td><td>35%</td></tr>
-        <tr><td>2 a 5 salários mínimos (faixa média)</td><td>1,50</td><td>60%</td><td>40%</td></tr>
-        <tr><td>5 a 10 salários mínimos</td><td>1,75</td><td>55%</td><td>45%</td></tr>
-        <tr><td>mais de 10 salários mínimos</td><td>2,00</td><td>50%</td><td>50%</td></tr>
+        <tr><td>até 1 salário mínimo</td><td>1,00</td><td>90%</td><td>10%</td></tr>
+        <tr><td>1 a 2 salários mínimos</td><td>1,25</td><td>70%</td><td>30%</td></tr>
+        <tr><td>2 a 5 salários mínimos (faixa média)</td><td>1,50</td><td>50%</td><td>50%</td></tr>
+        <tr><td>5 a 10 salários mínimos</td><td>1,75</td><td>30%</td><td>70%</td></tr>
+        <tr><td>mais de 10 salários mínimos</td><td>2,00</td><td>10%</td><td>90%</td></tr>
       </tbody>
     </table>
     <div class="calc"><strong>lixo do endereço = moradores × kg por pessoa da faixa do setor</strong><br>Total do bairro: <span data-kg-org>…</span> de orgânico + <span data-kg-seco>…</span> de seco.</div>
@@ -247,6 +247,6 @@
 </main>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-<script src="app.js?v=6"></script>
+<script src="app.js?v=7"></script>
 </body>
 </html>
