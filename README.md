@@ -8,17 +8,17 @@ Estima o lixo gerado por cada endereço de um bairro, encontra a ordem ótima de
 
 ## Resultado com os parâmetros padrão
 
-Lixo orgânico, jornada de 8 h com 60 min de pausas, 3 min por parada, 15 km/h e 1 turno:
+Lixo seco, jornada de 8 h com 60 min de pausas, 3 min por parada, 15 km/h e 1 turno:
 
 | Caminhão | Rotas/dia | Caminhões | km/dia | Custo mensal | Custo comparável* |
 |---|---:|---:|---:|---:|---:|
-| **Compactador 10 m³** (recomendado) | **2** | **2** | **33,5** | **R$ 30.789** | **R$ 46.789** |
-| Compactador 15 m³ | 2 | 2 | 34,1 | R$ 40.129 | R$ 63.129 |
-| Compactador 19 m³ | 2 | 2 | 34,1 | R$ 40.839 | R$ 69.506 |
+| Compactador 10 m³ | 6 | 6 | 53,2 | R$ 88.427 | R$ 136.427 |
+| Compactador 15 m³ | 4 | 4 | 43,7 | R$ 77.572 | R$ 123.572 |
+| **Compactador 19 m³** (recomendado) | **3** | **3** | **39,6** | **R$ 59.751** | **R$ 102.751** |
 
 \* custo mensal + investimento ÷ 60 (compra amortizada em 5 anos). Valores de caminhões e salários são ilustrativos.
 
-O bairro tem renda alta, então a maior parte do lixo é seca: 8,6 t de orgânico e 22,5 t de seco por dia. No orgânico, o caminhão de 10 m³ dá conta em 2 rotas (a 1ª enche 99% do peso em 5h30), e os maiores também precisariam de 2 rotas, só que custam mais. No seco, o lixo é leve e volumoso, quem limita é o **volume**, e a resposta se inverte: o de 19 m³ vence com 3 rotas, contra 6 do de 10 m³. Esse tipo de resposta é o objetivo da ferramenta.
+O bairro tem renda alta, então a maior parte do lixo é seca: 22,5 t de seco e 8,6 t de orgânico por dia. O lixo seco é leve e volumoso, então quem limita é o **volume** da caçamba: o caminhão de 19 m³ vence com 3 rotas, contra 6 do de 10 m³. No orgânico, a resposta se inverte: o de 10 m³ dá conta em 2 rotas (a 1ª enche 99% do peso em 5h30), e os maiores também precisariam de 2 rotas, só que custam mais. Esse tipo de resposta é o objetivo da ferramenta.
 
 ## Como funciona
 
