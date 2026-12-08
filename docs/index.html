@@ -3,6 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+  (function () {
+    var t = null;
+    try { t = localStorage.getItem("tema"); } catch (e) {}
+    if (!t) t = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", t);
+  })();
+</script>
 <title>Demo: roteirização de coleta de resíduos · Iasmin Bordin</title>
 <meta name="description" content="Demo interativa: estimativa de lixo por endereço com dados do IBGE, ordem ótima de coleta pelas ruas e comparação de frotas por custo, para um bairro de São Caetano do Sul.">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
@@ -121,9 +129,32 @@
   .formula { font: 14px ui-monospace, SFMono-Regular, Consolas, monospace; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; overflow-x: auto; }
   .note { font-size: 13.5px; color: var(--muted); }
   footer { border-top: 1px solid var(--line); padding-top: 18px; margin-top: 40px; font-size: 14px; color: var(--muted); }
+  :root { color-scheme: light; }
+  :root[data-theme="dark"] {
+    --bg: #141517; --card: #1d1f22; --ink: #ececee; --muted: #a3a6ad; --line: #2e3136;
+    --accent: #2a8fd0; --accent-soft: #10293a;
+    --pink: #ec86a8; --pink-ink: #f29bb8; --pink-soft: #3a1f2b;
+    --green: #4ade80; --green-soft: #12301e; --good: #4ade80; --good-soft: #12301e;
+    --warn: #fbbf24; --warn-soft: #33260a; --bad: #f87171; --bad-soft: #3a1414;
+    color-scheme: dark;
+  }
+  .theme { position: fixed; top: 16px; right: 16px; z-index: 1000; width: 44px; height: 44px; border-radius: 50%;
+    border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer;
+    display: grid; place-items: center; box-shadow: 0 2px 10px rgba(0,0,0,.08); }
+  .theme:hover { border-color: var(--pink); color: var(--pink-ink, var(--pink)); }
+  .theme:focus-visible { outline: 3px solid var(--pink); outline-offset: 2px; }
+  .theme svg { width: 20px; height: 20px; }
+  .theme .sun { display: none; }
+  :root[data-theme="dark"] .theme .sun { display: block; }
+  :root[data-theme="dark"] .theme .moon { display: none; }
+  :root[data-theme="dark"] main.text p, :root[data-theme="dark"] main.text li { color: var(--muted); }
 </style>
 </head>
 <body>
+<button class="theme" id="tema" type="button" aria-label="Mudar para o modo escuro" title="Mudar para o modo escuro">
+  <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+  <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+</button>
 <header>
   <nav class="nav">
     <a href="https://iasmiin.github.io/">← Portfólio</a>
@@ -306,5 +337,22 @@
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <script src="app.js?v=10"></script>
+<script>
+  (function () {
+    var b = document.getElementById("tema"), root = document.documentElement;
+    function rotulo() {
+      var escuro = root.getAttribute("data-theme") === "dark";
+      var txt = escuro ? "Mudar para o modo claro" : "Mudar para o modo escuro";
+      b.setAttribute("aria-label", txt); b.title = txt;
+    }
+    rotulo();
+    b.addEventListener("click", function () {
+      var novo = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      root.setAttribute("data-theme", novo);
+      try { localStorage.setItem("tema", novo); } catch (e) {}
+      rotulo();
+    });
+  })();
+</script>
 </body>
 </html>
